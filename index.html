@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Emergence and Amplification of Motivic Recurrence in Self-Supervised Full-Length Music Generation</title>
+  <meta name="description" content="Audio demos for “Emergence and Amplification of Motivic Recurrence in Self-Supervised Full-Length Music Generation”: full-length expressive piano continuations from a recurrent–attention hybrid trained with memory-aware token weighting.">
+  <meta property="og:title" content="Emergence and Amplification of Motivic Recurrence in Self-Supervised Full-Length Music Generation">
+  <meta property="og:description" content="Audio demos: full-length expressive piano continuations with long-range motivic recurrence, learned from next-token prediction alone.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://musicreturn.github.io/">
+  <meta name="color-scheme" content="light dark">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+
+  <!-- Google Analytics (GA4); the Measurement ID is in the last line.
+       Left empty, or when the page is previewed locally, nothing is loaded. -->
+  <script>
+    (function (id) {
+      if (!id || location.protocol === "file:" || /^(localhost|127\.|\[::1\])/.test(location.hostname)) return;
+      var s = document.createElement("script");
+      s.async = true;
+      s.src = "https://www.googletagmanager.com/gtag/js?id=" + id;
+      document.head.appendChild(s);
+      window.dataLayer = window.dataLayer || [];
+      window.gtag = function () { dataLayer.push(arguments); };
+      gtag("js", new Date());
+      gtag("config", id);
+    })("G-5L2KZG2HDP");
+  </script>
+</head>
+<body>
+
+<a class="skip" href="#demos">Skip to audio demos</a>
+
+<nav class="topnav" aria-label="Sections">
+  <div class="topnav-inner">
+    <a class="brand" href="#top">MusicReturn</a>
+    <div class="topnav-links">
+      <a href="#overview">Overview</a>
+      <a href="#demos">Demos</a>
+      <a href="#citation">Citation</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <p class="eyebrow"><span>Self-supervised music generation</span> · <span>motivic recurrence</span></p>
+    <h1 class="paper-title">Emergence and Amplification of Motivic Recurrence in Self-Supervised Full-Length Music Generation</h1>
+
+    <p class="authors">
+      <span>Yungang Yi<sup>1</sup></span>
+      <span>Weihua Li<sup>1</sup></span>
+      <span>Matthew Kuo<sup>1</sup></span>
+      <span>Catherine Shi<sup>1</sup></span>
+      <span>Quan Bai<sup>2</sup></span>
+    </p>
+    <p class="affils">
+      <span><sup>1</sup>Auckland University of Technology, New Zealand</span>
+      <span><sup>2</sup>University of Tasmania, Australia</span>
+    </p>
+
+    <div class="links">
+      <!-- EDIT: replace with the paper link when it is public, e.g.
+      <a class="btn" href="https://arxiv.org/abs/XXXX.XXXXX">Paper</a> -->
+      <span class="btn is-disabled" aria-disabled="true">Paper · coming soon</span>
+      <a class="btn btn-primary" href="#demos">Listen to demos</a>
+      <a class="btn" href="https://github.com/emianity/SSRR">SSRR metric</a>
+      <a class="btn" href="#citation">Citation</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<section class="section" id="overview">
+  <div class="wrap">
+    <h2>Overview</h2>
+    <p class="lede">
+      Can musical structure emerge from plain next-token prediction? We train a small recurrent–attention hybrid
+      (eight Mamba-2 layers and four global attention blocks, about 28M parameters) on complete piano performances
+      from <a href="https://arxiv.org/abs/2504.15071">Aria-MIDI</a>, with no beat, bar or theme labels, and find that
+      it brings back earlier motives more often than pure recurrent or pure attention models.
+    </p>
+    <p>
+      We then amplify this with <strong>memory-aware token weighting</strong>, which uses the model’s own predictions
+      to find the passages that depend on distant material and gives them more weight during training. It roughly
+      doubles long-range recurrence, adds nothing at inference time, and its gains disappear when the same weights are
+      shuffled.
+    </p>
+
+        <figure class="diagram">
+      <div class="diagram-scroll">
+        <svg viewBox="0 0 1000 410" role="img" aria-labelledby="dg-title dg-desc">
+          <title id="dg-title">Memory-aware token weighting</title>
+          <desc id="dg-desc">The same hybrid model runs twice on a training sequence: once with full attention and
+            once with attention restricted to the last K = 512 events, while the Mamba-2 recurrent memory keeps the
+            full history in both. The positive per-event loss difference is averaged over an 8-second window of
+            performance time, thresholded and normalized into token weights. The weighted cross-entropy on the full
+            pass is backpropagated into all parameters; the restricted pass gets no gradient.</desc>
+          <defs>
+            <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path class="d-head" d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+            <marker id="ah-acc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+              <path class="d-head-acc" d="M0 0 L10 5 L0 10 z"/>
+            </marker>
+          </defs>
+
+          <!-- input -->
+          <rect class="d-box" x="10" y="160" width="150" height="100" rx="10"/>
+          <text class="d-title" x="85" y="186" text-anchor="middle">Event sequence</text>
+          <g class="d-tokens">
+            <rect class="t1" x="23" y="200" width="12" height="12" rx="2"/>
+            <rect class="t2" x="39" y="200" width="12" height="12" rx="2"/>
+            <rect class="t3" x="55" y="200" width="12" height="12" rx="2"/>
+            <rect class="t1" x="71" y="200" width="12" height="12" rx="2"/>
+            <rect class="t2" x="87" y="200" width="12" height="12" rx="2"/>
+            <rect class="t3" x="103" y="200" width="12" height="12" rx="2"/>
+            <rect class="t1" x="119" y="200" width="12" height="12" rx="2"/>
+            <rect class="t2" x="135" y="200" width="12" height="12" rx="2"/>
+          </g>
+          <text class="d-small" x="85" y="232" text-anchor="middle">pitch · time · velocity</text>
+          <text class="d-small" x="85" y="247" text-anchor="middle">up to 32,768 events</text>
+
+          <path class="d-line" d="M160 198 C186 198 184 110 208 110" marker-end="url(#ah)"/>
+          <path class="d-line" d="M160 222 C186 222 184 310 208 310" marker-end="url(#ah)"/>
+
+          <!-- pass 1 -->
+          <rect class="d-box" x="210" y="40" width="290" height="140" rx="12"/>
+          <text class="d-title" x="225" y="65">Full-memory pass</text>
+          <text class="d-label" x="225" y="95">Mamba-2 ×8</text>
+          <text class="d-small" x="225" y="109">unrestricted recurrence</text>
+          <rect class="d-bar-rec" x="370" y="88" width="115" height="9" rx="4.5"/>
+          <text class="d-label" x="225" y="133">Attention ×4</text>
+          <text class="d-small" x="225" y="147">full causal attention</text>
+          <rect class="d-bar-att" x="370" y="126" width="115" height="9" rx="4.5"/>
+          <text class="d-small" x="485" y="168" text-anchor="end">gradient-bearing</text>
+
+          <!-- shared weights -->
+          <line class="d-dash" x1="355" y1="180" x2="355" y2="240"/>
+          <text class="d-small" x="365" y="214">same parameters θ</text>
+
+          <!-- pass 2 -->
+          <rect class="d-box" x="210" y="240" width="290" height="140" rx="12"/>
+          <text class="d-title" x="225" y="265">Restricted-attention pass</text>
+          <text class="d-label" x="225" y="295">Mamba-2 ×8</text>
+          <text class="d-small" x="225" y="309">unrestricted recurrence</text>
+          <rect class="d-bar-rec" x="370" y="288" width="115" height="9" rx="4.5"/>
+          <text class="d-label" x="225" y="333">Attention ×4</text>
+          <text class="d-small" x="225" y="347">local window only</text>
+          <rect class="d-bar-off" x="370" y="326" width="115" height="9" rx="4.5"/>
+          <rect class="d-bar-att" x="457" y="326" width="28" height="9" rx="4.5"/>
+          <text class="d-small d-acc" x="471" y="350" text-anchor="middle">K = 512</text>
+          <text class="d-small" x="485" y="368" text-anchor="end">forward only, no gradient</text>
+
+          <!-- per-event losses -->
+          <path class="d-line" d="M500 110 L523 110" marker-end="url(#ah)"/>
+          <path class="d-line" d="M500 310 L523 310" marker-end="url(#ah)"/>
+          <rect class="d-pill" x="525" y="88" width="96" height="44" rx="22"/>
+          <text class="d-math" x="573" y="115" text-anchor="middle">ℓ<tspan class="d-sub" dy="4">t</tspan><tspan class="d-sub" dy="-11">F</tspan></text>
+          <rect class="d-pill" x="525" y="288" width="96" height="44" rx="22"/>
+          <text class="d-math" x="573" y="315" text-anchor="middle">ℓ<tspan class="d-sub" dy="4">t</tspan><tspan class="d-sub" dy="-11">A(K)</tspan></text>
+
+          <!-- prediction-derived score -->
+          <path class="d-line" d="M573 132 C573 176 610 196 641 196" marker-end="url(#ah)"/>
+          <path class="d-line" d="M573 288 C573 260 610 252 641 252" marker-end="url(#ah)"/>
+          <rect class="d-box" x="643" y="148" width="187" height="150" rx="12"/>
+          <text class="d-title" x="736" y="170" text-anchor="middle">Prediction-derived score</text>
+          <text class="d-small" x="657" y="190">positive LSD</text>
+          <text class="d-math-sm" x="657" y="209">d<tspan class="d-sub" dy="4">t</tspan><tspan class="d-sub" dy="-11">+</tspan><tspan dy="7"> = max(ℓ</tspan><tspan class="d-sub" dy="-7">A(K)</tspan><tspan dy="7"> − ℓ</tspan><tspan class="d-sub" dy="-7">F</tspan><tspan dy="7">, 0)</tspan></text>
+          <text class="d-small" x="657" y="230">temporal mean over 8 s</text>
+          <text class="d-math-sm" x="657" y="249">d̄<tspan class="d-sub" dy="4">t</tspan><tspan dy="-4"> = mean</tspan><tspan class="d-sub" dy="4">±4 s</tspan><tspan dy="-4"> (d</tspan><tspan class="d-sub" dy="-7">+</tspan><tspan dy="7">)</tspan></text>
+          <text class="d-small" x="657" y="270">threshold · stop-gradient</text>
+          <text class="d-math-sm" x="657" y="289">s<tspan class="d-sub" dy="4">t</tspan><tspan dy="-4"> = max(d̄</tspan><tspan class="d-sub" dy="4">t</tspan><tspan dy="-4"> − δ, 0)</tspan></text>
+
+          <!-- weights -->
+          <path class="d-line" d="M830 212 L848 212" marker-end="url(#ah)"/>
+          <rect class="d-box" x="850" y="165" width="140" height="95" rx="12"/>
+          <text class="d-title" x="920" y="187" text-anchor="middle">Token weights</text>
+          <g class="d-wbars">
+            <rect x="862" y="216" width="8" height="8"/>
+            <rect x="874" y="216" width="8" height="8"/>
+            <rect class="hi" x="886" y="200" width="8" height="24"/>
+            <rect class="hi" x="898" y="196" width="8" height="28"/>
+            <rect class="hi" x="910" y="202" width="8" height="22"/>
+            <rect x="922" y="216" width="8" height="8"/>
+            <rect x="934" y="216" width="8" height="8"/>
+            <rect class="hi" x="946" y="198" width="8" height="26"/>
+            <rect class="hi" x="958" y="203" width="8" height="21"/>
+            <rect x="970" y="216" width="8" height="8"/>
+          </g>
+          <text class="d-math-sm" x="920" y="246" text-anchor="middle">w<tspan class="d-sub" dy="4">t</tspan><tspan dy="-4"> = λ + (1−λ) ŝ</tspan><tspan class="d-sub" dy="4">t</tspan></text>
+
+          <!-- loss -->
+          <path class="d-line" d="M920 165 L920 132" marker-end="url(#ah)"/>
+          <path class="d-line" d="M621 110 L848 110" marker-end="url(#ah)"/>
+          <text class="d-small" x="735" y="102" text-anchor="middle">full-context NLL</text>
+          <rect class="d-box d-box-acc" x="850" y="50" width="140" height="80" rx="12"/>
+          <text class="d-title" x="920" y="76" text-anchor="middle">Weighted CE</text>
+          <text class="d-math-sm" x="920" y="101" text-anchor="middle">Σ w<tspan class="d-sub" dy="4">t</tspan><tspan dy="-4"> ℓ</tspan><tspan class="d-sub" dy="4">t</tspan><tspan class="d-sub" dy="-11">F</tspan><tspan dy="7"> / N</tspan></text>
+          <text class="d-small" x="920" y="119" text-anchor="middle">joint optimization</text>
+
+          <!-- gradient -->
+          <path class="d-grad" d="M850 64 L503 64" marker-end="url(#ah-acc)"/>
+          <text class="d-small d-acc" x="676" y="56" text-anchor="middle">backpropagation into all model parameters</text>
+
+          <!-- legend -->
+          <rect class="d-bar-rec" x="10" y="392" width="28" height="8" rx="4"/>
+          <rect class="d-bar-att" x="42" y="392" width="28" height="8" rx="4"/>
+          <rect class="d-bar-off" x="74" y="392" width="28" height="8" rx="4"/>
+          <text class="d-small" x="110" y="400">recurrent state · direct attention access · masked attention history</text>
+        </svg>
+      </div>
+      <figcaption>
+        The model runs twice: with full attention, and with attention limited to the last 512 events. Passages
+        whose prediction gets worse without distant attention are weighted up in the ordinary next-token loss.
+      </figcaption>
+    </figure>
+
+    <ul class="stats">
+      <li>
+        <span class="stat-num">≈2.0×</span>
+        <span class="stat-cap">long-range recurrence relative to conventional next-token training</span>
+      </li>
+      <li>
+        <span class="stat-num">2.4×</span>
+        <span class="stat-cap">motivic return after contrasting material</span>
+      </li>
+      <li>
+        <span class="stat-num">33.7%</span>
+        <span class="stat-cap">of continuations contain long-range recurrence, up from 21.1%</span>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section-wide section-alt" id="demos">
+  <div class="wrap">
+    <h2>Audio demos</h2>
+    <p class="lede">
+      Each clip opens with a short prompt, the first 64 events of a held-out Aria-MIDI performance, and runs straight
+      into the model’s full-length continuation, generated with no structural conditioning, from a model trained
+      without any structural supervision.
+    </p>
+
+    <noscript>
+      <p class="callout">The audio players need JavaScript. The files are in
+        <code>assets/audio/</code> of this site's repository.</p>
+    </noscript>
+
+    <div class="gallery" data-demo-section="samples" data-layout="gallery"></div>
+  </div>
+</section>
+
+<section class="section section-alt" id="citation">
+  <div class="wrap">
+    <h2>Citation</h2>
+    <!-- EDIT: replace with the final BibTeX once the paper is published. -->
+    <div class="bibtex">
+      <button class="copy" type="button" data-copy="bibtex">Copy</button>
+<pre id="bibtex"><code>@unpublished{yi2026emergence,
+  title  = {Emergence and Amplification of Motivic Recurrence in
+            Self-Supervised Full-Length Music Generation},
+  author = {Yi, Yungang and Li, Weihua and Kuo, Matthew and
+            Shi, Catherine and Bai, Quan},
+  year   = {2026},
+  note   = {Manuscript under review}
+}</code></pre>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>Audio demos for “Emergence and Amplification of Motivic Recurrence in Self-Supervised Full-Length Music Generation”</p>
+  </div>
+</footer>
+
+<script src="assets/js/demos.js"></script>
+<script src="assets/js/roll.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>
